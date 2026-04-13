@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>此地无银</title>
+    <style>
+        /* 全局重置与基础样式 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* 卡片容器 */
+        .card {
+            background: white;
+            padding: 3rem 4rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            min-width: 320px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* 标题 */
+        h1 {
+            font-size: 1rem;
+            color: #888;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        /* 数字显示区域 */
+        .number-display {
+            font-family: 'Courier New', Courier, monospace; /* 等宽字体 */
+            font-size: 6rem;
+            font-weight: 700;
+            background: -webkit-linear-gradient(#333, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            line-height: 1;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background-color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 简单的动画效果 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>这里没有U</h1>
+        <!-- 数字显示区 -->
+        <div id="displayNum" class="number-display animate-pop">001</div>
+        
+        <!-- 修改按钮 -->
+        <button class="btn" onclick="attemptChange()">你改不了</button>
+    </div>
+
+    <script>
+        // 初始化：从本地存储读取数字，如果没有则默认为 1
+        const savedNum = localStorage.getItem('mySecretNumber');
+        let currentNumber = savedNum ? parseInt(savedNum) : 1;
+        
+        // 更新页面显示
+        updateDisplay(currentNumber);
+
+        function attemptChange() {
+            // 弹出输入框询问口令
+            // 使用 setTimeout 确保 UI 渲染后再弹出 prompt，避免卡顿感
+            setTimeout(() => {
+                const password = prompt("请输入修改口令：");
+
+                if (password === "天王盖地虎") {
+                    // 口令正确，请求新数字
+                    const input = prompt("口令正确！请输入新的数字（10进制3位数）：");
+                    
+                    if (input !== null) {
+                        const num = parseInt(input);
+
+                        // 验证是否为有效数字且在 0-999 之间
+                        if (!isNaN(num) && num >= 0 && num <= 999) {
+                            currentNumber = num;
+                            saveAndShow(currentNumber);
+                        } else {
+                            alert("请输入有效的 0-999 之间的整数！");
+                        }
+                    }
+                } else if (password !== null) {
+                    // 口令错误且用户没有点击取消
+                    alert("口令错误！宝塔镇河妖！🚫");
+                }
+            }, 100);
+        }
+
+        function updateDisplay(num) {
+            const displayEl = document.getElementById('displayNum');
+            // padStart(3, '0') 确保不足3位时前面补0，例如 5 变成 005
+            displayEl.textContent = num.toString().padStart(3, '0');
+            
+            // 重新触发动画
+            displayEl.classList.remove('animate-pop');
+            void displayEl.offsetWidth; // 触发重绘
+            displayEl.classList.add('animate-pop');
+        }
+
+        function saveAndShow(num) {
+            // 保存到浏览器本地存储
+            localStorage.setItem('mySecretNumber', num);
+            updateDisplay(num);
+        }
+    </script>
+</body>
+</html>
